@@ -40,51 +40,40 @@ class MainActivity : AppCompatActivity() {
       for (implementation in AbsImplementation.values()) {
         val name = implementation.displayName
         // Update UI for warm-up
-        withContext(Dispatchers.Main) {
-          textView.append("Warming up: $name...\n")
-          scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
-        }
+        textView.append("Warming up: $name...\n")
+        scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
 
         // Run warm-up
         val lastWarmUpValue = withContext(Dispatchers.Default) {
           runCalculationLoop(warmUpIterations, implementation)
         }
-        Log.d("AbsTest", "Warm-up for $name complete. Last value: $lastWarmUpValue")
 
-        // Update UI for measurement
-        withContext(Dispatchers.Main) {
-          textView.append("Calculating: $name...\n")
-          scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
-        }
+        textView.append("Calculating: $name...\n")
+        scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
 
         // Run measurement
-        var lastValue = 0.0
         val totalTimeMillis = measureTimeMillis {
-          lastValue = withContext(Dispatchers.Default) {
+          withContext(Dispatchers.Default) {
             runCalculationLoop(measurementIterations, implementation)
           }
         }
-        Log.d("AbsTest", "Calculation for $name complete. Last value: $lastValue")
 
         val timeNanos = (totalTimeMillis * 1_000_000.0) / measurementIterations
         results.add("$name: %.3f ns".format(timeNanos))
-        
-        withContext(Dispatchers.Main) {
-            textView.append("Result: %.4f ns\n\n".format(timeNanos))
-            scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
-        }
-      }
 
-      // Display final results
-      withContext(Dispatchers.Main) {
-        textView.append("\n--- Benchmark Complete ---\n")
-        textView.append(results.joinToString("\n"))
+        textView.append("Result: %.4f ns\n\n".format(timeNanos))
         scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
       }
+
+      textView.append("\n--- Benchmark Complete ---\n")
+      textView.append(results.joinToString("\n"))
+      scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
+
+      Log.d("AbsTest", "${textView.text}")
     }
   }
 
-  @Suppress("NOTHING_TO_INLINE")
+  @Suppress("NOTHING_TO_INLINE", "ReplaceJavaStaticMethodWithKotlinAnalog")
   private inline fun runCalculationLoop(iterations: Int, implementation: AbsImplementation): Double {
     var value = 0.0
     var i = 0
