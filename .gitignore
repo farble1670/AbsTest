@@ -1,0 +1,27 @@
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.gradle/
+local.properties
+/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Keystore files
+*.jks
+*.keystore
+
+# Proguard
+proguard/
+
+# Log files
+*.log
+
+# APKs
+*.apk
+*.aab
+
+# Other
+.DS_Store
+Thumbs.db
